@@ -1,5 +1,5 @@
 ---
-excerpt: How I scrape two amateur-football sites for my daughters' D-youth teams, validate the result against one zod contract, predict the scores with a negative-binomial model, and ship the whole thing as a static page that makes zero external requests.
+excerpt: Twenty years after I played for the club, my daughter started there too - so I built one static page for the weekly where, against whom, and what-are-our-chances - schedule, map, table and an honest opponent-adjusted forecast, served with zero external requests.
 tags:
   - code
   - typescript
@@ -12,14 +12,21 @@ tags:
   - statistics
   - football
   - dsgvo
-cover: data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221000%22%20height%3D%22520%22%20viewBox%3D%220%200%201000%20520%22%3E%20%3Cdefs%3E%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20x2%3D%221%22%20y1%3D%220%22%20y2%3D%221%22%3E%20%3Cstop%20stop-color%3D%22%23111827%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230f172a%22%2F%3E%20%3C%2FlinearGradient%3E%20%3C%2Fdefs%3E%20%3Crect%20width%3D%221000%22%20height%3D%22520%22%20fill%3D%22url(%23bg)%22%2F%3E%20%3C!--%20pitch%20--%3E%20%3Crect%20x%3D%2270%22%20y%3D%2270%22%20width%3D%22520%22%20height%3D%22380%22%20rx%3D%2210%22%20fill%3D%22none%22%20stroke%3D%22%231f3a5f%22%20stroke-width%3D%223%22%2F%3E%20%3Cline%20x1%3D%22330%22%20y1%3D%2270%22%20x2%3D%22330%22%20y2%3D%22450%22%20stroke%3D%22%231f3a5f%22%20stroke-width%3D%223%22%2F%3E%20%3Ccircle%20cx%3D%22330%22%20cy%3D%22260%22%20r%3D%2258%22%20fill%3D%22none%22%20stroke%3D%22%231f3a5f%22%20stroke-width%3D%223%22%2F%3E%20%3Ccircle%20cx%3D%22330%22%20cy%3D%22260%22%20r%3D%225%22%20fill%3D%22%2322c55e%22%2F%3E%20%3Crect%20x%3D%2270%22%20y%3D%22180%22%20width%3D%2260%22%20height%3D%22160%22%20fill%3D%22none%22%20stroke%3D%22%231f3a5f%22%20stroke-width%3D%223%22%2F%3E%20%3Crect%20x%3D%22530%22%20y%3D%22180%22%20width%3D%2260%22%20height%3D%22160%22%20fill%3D%22none%22%20stroke%3D%22%231f3a5f%22%20stroke-width%3D%223%22%2F%3E%20%3C!--%20data%20nodes%20over%20the%20pitch%20--%3E%20%3Ccircle%20cx%3D%22200%22%20cy%3D%22150%22%20r%3D%226%22%20fill%3D%22%2338bdf8%22%2F%3E%20%3Ccircle%20cx%3D%22450%22%20cy%3D%22200%22%20r%3D%226%22%20fill%3D%22%2338bdf8%22%2F%3E%20%3Ccircle%20cx%3D%22260%22%20cy%3D%22360%22%20r%3D%226%22%20fill%3D%22%2338bdf8%22%2F%3E%20%3Ccircle%20cx%3D%22470%22%20cy%3D%22340%22%20r%3D%226%22%20fill%3D%22%23a855f7%22%2F%3E%20%3Cline%20x1%3D%22200%22%20y1%3D%22150%22%20x2%3D%22330%22%20y2%3D%22260%22%20stroke%3D%22%23334155%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%224%206%22%2F%3E%20%3Cline%20x1%3D%22450%22%20y1%3D%22200%22%20x2%3D%22330%22%20y2%3D%22260%22%20stroke%3D%22%23334155%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%224%206%22%2F%3E%20%3Cline%20x1%3D%22260%22%20y1%3D%22360%22%20x2%3D%22330%22%20y2%3D%22260%22%20stroke%3D%22%23334155%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%224%206%22%2F%3E%20%3Cline%20x1%3D%22470%22%20y1%3D%22340%22%20x2%3D%22330%22%20y2%3D%22260%22%20stroke%3D%22%23334155%22%20stroke-width%3D%222%22%20stroke-dasharray%3D%224%206%22%2F%3E%20%3C!--%20prediction%20bars%20--%3E%20%3Cg%3E%20%3Ctext%20x%3D%22680%22%20y%3D%22120%22%20fill%3D%22%2394a3b8%22%20font-family%3D%22Inter%2C%20sans-serif%22%20font-size%3D%2218%22%3Ewin%20%2F%20draw%20%2F%20loss%3C%2Ftext%3E%20%3Crect%20x%3D%22680%22%20y%3D%22140%22%20width%3D%22240%22%20height%3D%2222%22%20rx%3D%224%22%20fill%3D%22%231c2538%22%2F%3E%20%3Crect%20x%3D%22680%22%20y%3D%22140%22%20width%3D%2292%22%20height%3D%2222%22%20rx%3D%224%22%20fill%3D%22%2322c55e%22%2F%3E%20%3Crect%20x%3D%22772%22%20y%3D%22140%22%20width%3D%2252%22%20height%3D%2222%22%20fill%3D%22%2364748b%22%2F%3E%20%3Crect%20x%3D%22824%22%20y%3D%22140%22%20width%3D%2296%22%20height%3D%2222%22%20rx%3D%224%22%20fill%3D%22%23f87171%22%2F%3E%20%3Ctext%20x%3D%22800%22%20y%3D%22200%22%20fill%3D%22%237dd3fc%22%20font-family%3D%22monospace%22%20font-size%3D%2215%22%20text-anchor%3D%22middle%22%3ENegBinom%2C%20opponent-adjusted%3C%2Ftext%3E%20%3C%2Fg%3E%20%3C!--%20pipeline%20chips%20--%3E%20%3Cg%20font-family%3D%22monospace%22%20font-size%3D%2215%22%20text-anchor%3D%22middle%22%3E%20%3Crect%20x%3D%22660%22%20y%3D%22250%22%20width%3D%22130%22%20height%3D%2240%22%20rx%3D%228%22%20fill%3D%22%230ea5e9%22%20opacity%3D%220.16%22%20stroke%3D%22%230ea5e9%22%20stroke-width%3D%222%22%2F%3E%20%3Ctext%20x%3D%22725%22%20y%3D%22275%22%20fill%3D%22%237dd3fc%22%3Escrape%3C%2Ftext%3E%20%3Crect%20x%3D%22810%22%20y%3D%22250%22%20width%3D%22130%22%20height%3D%2240%22%20rx%3D%228%22%20fill%3D%22%2322c55e%22%20opacity%3D%220.14%22%20stroke%3D%22%2322c55e%22%20stroke-width%3D%222%22%2F%3E%20%3Ctext%20x%3D%22875%22%20y%3D%22275%22%20fill%3D%22%2386efac%22%3Evalidate%3C%2Ftext%3E%20%3Crect%20x%3D%22735%22%20y%3D%22310%22%20width%3D%22130%22%20height%3D%2240%22%20rx%3D%228%22%20fill%3D%22%23a855f7%22%20opacity%3D%220.16%22%20stroke%3D%22%23a855f7%22%20stroke-width%3D%222%22%2F%3E%20%3Ctext%20x%3D%22800%22%20y%3D%22335%22%20fill%3D%22%23d8b4fe%22%3Estatic%3C%2Ftext%3E%20%3C%2Fg%3E%20%3Ctext%20x%3D%22800%22%20y%3D%22400%22%20fill%3D%22%23e2e8f0%22%20font-family%3D%22Inter%2C%20sans-serif%22%20font-size%3D%2222%22%20text-anchor%3D%22middle%22%20opacity%3D%220.8%22%3Edata.json%20is%20the%20deploy%3C%2Ftext%3E%20%3Ctext%20x%3D%22800%22%20y%3D%22430%22%20fill%3D%22%23e2e8f0%22%20font-family%3D%22Inter%2C%20sans-serif%22%20font-size%3D%2215%22%20text-anchor%3D%22middle%22%20opacity%3D%220.55%22%3Eno%20backend%2C%20no%20external%20requests%3C%2Ftext%3E%20%3C%2Fsvg%3E
+cover: /uploads/2026/empor-radar-overview.jpg
 ---
 
 # A static site for a kids' football league — scraped, validated, and quietly predicted
 
-Every weekend, a Berlin club's girls' D-youth teams face the same questions: which pitch, what time, home or away, how far — and the one every parent on the sideline actually asks, "do we stand a chance?" The official league sites answer the first few badly, across three pages, and the last one not at all.
+Twenty years ago I played for [SV Empor Berlin](https://sv-empor-berlin.de). This season my daughter started there too — and with her came the ritual every football family knows: every weekend, *where* do we play, *against whom*, and *do we stand a chance*? The official league sites answer the first two badly, across three pages, and the last one not at all.
 
-So I built one page that does: schedule, a self-drawn venue map, the live table, and an opponent-adjusted forecast per match — for **both** teams, switchable in the header. It's a single static page at [empor-fans.tomhanoldt.info](https://empor-fans.tomhanoldt.info), all of it public: [tomhanoldt/empor-radar](https://github.com/tomhanoldt/empor-radar). The parts worth writing about:
+So I built one page that does: schedule, a self-drawn venue map, the live table, and an opponent-adjusted forecast per match — for both of the club's girls' D-youth teams, switchable in the header. It's an **unofficial fan page** (not run by the club), a single static page at [empor-fans.tomhanoldt.info](https://empor-fans.tomhanoldt.info), all of it public: [tomhanoldt/empor-radar](https://github.com/tomhanoldt/empor-radar).
+
+<Image
+  src="/uploads/2026/empor-radar-overview.jpg"
+  alt="The site on a desktop: a header with the club crest and a D I / D II team switch, a 'next game' banner with the opponent and a win/draw/loss forecast, and the schedule next to a self-drawn map of the venues."
+/>
+
+The parts worth writing about:
 
 ## data.json *is* the deploy
 
@@ -53,15 +60,11 @@ The scraper emits against it, the app `parse()`s against it, and CI validates `d
 
 ## Two messy sources, one clean contract
 
-The data comes from two public amateur-football sites — one has better fixtures and crests, the other better per-match venues and results — and neither spells a club the same way. "SG Rotation Prenzlauer Berg" on one is subtly different on the other; a venue is "Tesch-Sportplatz" here and a long official name there.
-
-So the scraper is mostly a **reconciliation** problem, not a fetching one: a small config maps raw names to stable keys, a `manualGames` escape hatch covers the friendlies and tournaments the leagues don't list, venue addresses are geocoded once into an append-only `geocache.json`, and crests are fetched once into a file store. On top sit **referential-integrity guards** — every match points at a team that exists, every venue at coordinates that exist — and `make validate-data` runs the zod parse plus those guards as a hard deploy gate. Bad data fails in CI with a readable diff, never on the page.
+The data comes from two public amateur-football sites — one has better fixtures and crests, the other better venues and results — and neither spells a club the same way. So the scraper is mostly a **reconciliation** problem: a small config maps raw names to stable keys, a `manualGames` hatch covers friendlies and tournaments, venues are geocoded once into an append-only cache, crests fetched once. On top sit **referential-integrity guards** (every match points at a real team, every venue at real coordinates), and `make validate-data` runs the zod parse plus those guards as a hard deploy gate — bad data fails in CI with a readable diff, never on the page.
 
 ## The Rückrunde that scrapes itself
 
-My favourite kind of bug: the one that turns out to be a feature.
-
-German leagues play a first leg (Hinrunde) and a return leg (Rückrunde), published months apart as *separate competitions*. I expected to hunt down new IDs each year — until I noticed a single team's page already aggregates several competitions (the first leg *and* the cup) under **one team ID**. The return leg should just appear under that same ID.
+My favourite kind of bug is the one that turns out to be a feature. German leagues play a first leg (Hinrunde) and a return leg (Rückrunde), published months apart as *separate competitions*. I expected to hunt down new IDs each year — until I noticed a single team's page already aggregates several competitions (first leg *and* cup) under **one team ID**. The return leg should just appear under that same ID.
 
 It does. So "support the Rückrunde" shrank from *re-wire the scraper annually* to *tag the leg and draw a divider*:
 
@@ -71,7 +74,7 @@ export const isRueck = (competition: string) => /r(ü|ue)ck/i.test(competition)
 const key = `${oppKey}|${empHome ? 'H' : 'A'}|${rueck ? 'R' : 'V'}`
 ```
 
-The honest hedge: I can't test it against real return-leg data until it's published. So the scraper logs a per-league Rückrunde count every run — stuck at zero after the fixtures drop means the rare year they *did* mint a new ID, and I add it as a second seed. Make the invisible case loud.
+The honest hedge: I can't test it until real return-leg data is published. So the scraper logs a per-league Rückrunde count — stuck at zero after the fixtures drop means the rare year they *did* mint a new ID, and I add it as a second seed. Make the invisible case loud.
 
 ## Predicting kids' football without lying about it
 
@@ -96,24 +99,17 @@ On the page it's a win/draw/loss bar with an expected score, labelled honestly: 
 
 Because the audience is children and their parents, **zero external requests** wasn't a nice-to-have — it set the architecture. No analytics, no CDN, no third-party anything.
 
-The fun consequence: the map. The usual way to plot venues is Leaflet plus a tile provider — but tiles are an external request that leaks every visitor's IP to a tile server. So there are none: the map is a **self-drawn SVG** of Berlin's districts with the geocoded venues on top, pannable and zoomable, from data the page already has. Fonts are self-hosted. The page works the same offline as online — no cookie banner, no privacy asterisk.
+The fun consequence: the map. The usual way to plot venues is Leaflet plus a tile provider — but tiles are an external request that leaks every visitor's IP. So there are none: the map is a **self-drawn SVG** of Berlin's districts with the geocoded venues on top, pannable and zoomable. Fonts are self-hosted. The page works the same offline as online — no cookie banner, no asterisk.
 
-## Deployment: boring on purpose (and two small traps)
+## Deployment: boring on purpose
 
-Docker-first, all-TypeScript on Bun — one pinned image, no Python, so "my machine" and "CI" are the same machine. GitHub Actions scrapes on a schedule, runs `make validate-data` as a gate, commits `data.json` **only if it changed**, then builds and deploys to Pages. No server, nothing to pay for.
-
-Two traps worth passing on:
-
-- **Cron is UTC and ignores daylight saving.** I wanted 12/15/18 Berlin on match days; in winter that's `0 11,14,17 * * 6,0`. Write "noon" naively and half the year it fires an hour off — pick a side of the DST line and document it.
-- **A root-building container leaves a root-owned `dist/`.** My first deploy tried to write `CNAME` into the output afterwards and hit *permission denied*. Fix: put `CNAME` in `public/` and let the build copy it in like any other asset.
-
-Neither is clever — both are the kind of thing you only learn by shipping.
+Docker-first, all-TypeScript on Bun — one pinned image, no Python. GitHub Actions scrapes on a schedule, runs `make validate-data` as a gate, commits `data.json` **only if it changed**, then builds and deploys to Pages. No server, nothing to pay for. Two traps it cost me a red build to learn: cron is **UTC** and ignores daylight saving (12/15/18 Berlin is `0 11,14,17 * * 6,0` in winter), and a root-building container leaves a root-owned `dist/` you can't write to afterwards — so bake `CNAME` into `public/` instead of writing it post-build.
 
 ## Where it goes next: pick your own leagues
 
 Because leagues are just entries in one JSON file, adding more is config, not code — the scraper reads its leagues from a list, the contract holds an array, and the app renders whatever `data.json` contains. Point it at a whole city of amateur divisions and the data side scales without a rewrite. **That part is wide open to contributors**: add your club's league to the config, open a PR, and the pipeline does the rest.
 
-What has to change is the *view*. A header switch for two teams doesn't work for two hundred leagues. So the plan is to flip it: ship the full catalogue — *these leagues exist* — and let each visitor tick the handful they care about. That selection becomes their personal switcher, saved in the browser and encodable in the URL, so a parent can send "here's our group" as a link. No accounts, no backend, no per-user build — one scrape, one file, many personal views, which is exactly what the zero-external-requests design already is.
+What changes is the *view*: a header switch for two teams doesn't scale to two hundred leagues. So flip it — ship the full catalogue (*these leagues exist*) and let each visitor tick the handful they care about. That selection becomes their personal switcher, saved in the browser and shareable as a URL. No accounts, no backend, no per-user build — one scrape, one file, many personal views.
 
 ## Try it
 
