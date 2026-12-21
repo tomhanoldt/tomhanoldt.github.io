@@ -8,8 +8,9 @@ guide.
 ## What this is
 
 Static-exportable Next.js blog (MDX posts, Tailwind, code highlighting),
-deployed via GitHub Actions to a separate `tomhanoldt/tomhanoldt.github.io`
-repo. See `README.md` for feature/content details.
+living in and served from `tomhanoldt/tomhanoldt.github.io`: `deploy.yml`
+builds `out/` and publishes it with GitHub Pages Actions (no PAT needed; the
+custom domain `www.tomhanoldt.info` is set in the repo's Pages settings). See `README.md` for feature/content details.
 
 ## How to run things
 
@@ -44,7 +45,7 @@ on every push/PR, `.github/workflows/security.yml` runs the scans above
 (plus a weekly cron, since vulnerability databases move independently of
 our commits) and uploads SARIF results to GitHub code scanning,
 `.github/workflows/deploy.yml` builds+lints+tests+exports+smoke-tests+
-publishes on push to `main`. `.github/dependabot.yml` covers the `bun`,
+publishes to GitHub Pages on push to `main`. `.github/dependabot.yml` covers the `bun`,
 `docker`, and `github-actions` ecosystems.
 
 ## Non-negotiable before committing
