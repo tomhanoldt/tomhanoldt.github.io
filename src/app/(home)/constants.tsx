@@ -1,11 +1,25 @@
-export const workLife = [
+type WorkLifeEntry = {
+  name: string
+  period: string
+  logo: string
+  logoWidth: number
+  logoHeight: number
+  // Tailwind max-width override for logos that should render larger.
+  logoClassName?: string
+  description: string
+  link?: string
+}
+
+export const workLife: WorkLifeEntry[] = [
   {
     name: 'RedMimicry GmbH',
     period: '2026 - today',
     logo: '/images/companies/redmimicry.png',
-    logoWidth: 391,
-    logoHeight: 63,
-    description: 'Lead Architect, full time in Berlin.',
+    logoWidth: 435,
+    logoHeight: 95,
+    logoClassName: 'max-w-37.5',
+    description:
+      'Lead Architect of a cyber defense validation platform that safely emulates real-world attack chains.',
     link: 'https://redmimicry.com/',
   },
   {

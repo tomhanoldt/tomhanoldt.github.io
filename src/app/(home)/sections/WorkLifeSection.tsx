@@ -33,7 +33,7 @@ export const WorkLifeSection = ({}: WorkLifeSectionProps) => {
                 alt={`${item.name} logo`}
                 width={item.logoWidth}
                 height={item.logoHeight}
-                className='h-auto w-auto max-h-7.5 max-w-30 mx-auto shrink-0 sm:max-h-none'
+                className={`h-auto w-auto max-h-7.5 ${item.logoClassName ?? 'max-w-30'} mx-auto shrink-0 sm:max-h-none`}
               />
             </div>
             <div className='min-w-0 space-y-2 leading-tight'>
