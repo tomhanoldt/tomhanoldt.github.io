@@ -1,5 +1,33 @@
 export const workLife = [
   {
+    name: 'RedMimicry GmbH',
+    period: '2026 - today',
+    logo: '/images/companies/redmimicry.png',
+    logoWidth: 391,
+    logoHeight: 63,
+    description: 'Lead Architect, full time in Berlin.',
+    link: 'https://redmimicry.com/',
+  },
+  {
+    name: 'GAMECODE.Ai',
+    period: '2024 - 2025',
+    logo: '/images/companies/gamecode.png',
+    logoWidth: 276,
+    logoHeight: 56,
+    description:
+      'Senior Full-Stack Developer, fully remote. TypeScript and distributed systems.',
+    link: 'https://www.gamecode.ai/',
+  },
+  {
+    name: 'branchbob GmbH',
+    period: '2023 - 2024',
+    logo: '/images/companies/branchbob.png',
+    logoWidth: 48,
+    logoHeight: 48,
+    description: 'Senior Full-Stack Developer, full time.',
+    link: 'https://www.branchbob.com/',
+  },
+  {
     name: 'SlideVision',
     period: '2019 - 2024',
     logo: '/images/companies/slidevision.png',

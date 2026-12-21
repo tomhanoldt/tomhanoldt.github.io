@@ -8,10 +8,11 @@ export const HeroSection = ({}: HeroSectionProps) => {
     <section className='md:mt-6 grid gap-4 md:gap-8 rounded-lg border border-[#d9d9d9] bg-white p-6 shadow-sm lg:grid-cols-[1.1fr_0.9fr] relative overflow-hidden'>
       <div className='order-2 space-y-4 lg:order-1'>
         <p className='text-base leading-relaxed text-slate-700'>
-          I’m a Berlin-based Full Stack Developer and Artist. My journey began
-          in the late 90s, turning a lifelong curiosity for technology into a
-          career built on technical precision and creative flair. I’m a firm
-          believer in Open Source and the power of collaborative building.
+          I’m a Berlin-based Lead Architect, Full Stack Developer and Artist. My
+          journey began in the late 90s, turning a lifelong curiosity for
+          technology into a career built on technical precision and creative
+          flair. I’m a firm believer in Open Source and the power of
+          collaborative building.
         </p>
         <p className='text-base leading-relaxed text-slate-700'>
           Explore my work below - if you see a potential spark for a project,
