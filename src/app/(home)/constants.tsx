@@ -62,7 +62,7 @@ export const workLife: WorkLifeEntry[] = [
     logoWidth: 150,
     logoHeight: 65,
     description:
-      'First developer; planned, managed, and ran the technical stack.',
+      'First developer of an online e-learning platform; planned, managed, and ran the technical stack.',
     link: 'https://elearnio.com/',
   },
   {
