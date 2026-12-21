@@ -30,7 +30,7 @@ export const workLife: WorkLifeEntry[] = [
     logoWidth: 276,
     logoHeight: 56,
     description:
-      'Senior Full-Stack Developer, fully remote. TypeScript and distributed systems.',
+      'Senior Full-Stack Developer, fully remote. TypeScript and distributed systems, from big data processing to web streaming - including ops.',
     link: 'https://www.gamecode.ai/',
   },
   {
