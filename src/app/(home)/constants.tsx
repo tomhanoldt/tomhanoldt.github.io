@@ -27,8 +27,9 @@ export const workLife: WorkLifeEntry[] = [
     name: 'GAMECODE.Ai',
     period: '2024 - 2025',
     logo: '/images/companies/gamecode.png',
-    logoWidth: 276,
-    logoHeight: 56,
+    logoWidth: 435,
+    logoHeight: 95,
+    logoClassName: 'max-w-37.5',
     description:
       'Senior Full-Stack Developer, fully remote. TypeScript and distributed systems, from big data processing to web streaming - including ops.',
     link: 'https://www.gamecode.ai/',
