@@ -20,7 +20,7 @@ export const workLife: WorkLifeEntry[] = [
     logoHeight: 95,
     logoClassName: 'max-w-37.5',
     description:
-      'Lead Architect of a cyber defense validation platform that safely emulates real-world attack chains. Strong focus on agentic coding - we build our own solutions and tools around it.',
+      'Lead Architect of a cyber defense validation platform that safely emulates real-world attack chains in customer environments. Strong focus on agentic coding - we build our own solutions and tooling around it.',
     link: 'https://redmimicry.com/',
   },
   {
@@ -31,7 +31,7 @@ export const workLife: WorkLifeEntry[] = [
     logoHeight: 95,
     logoClassName: 'max-w-37.5',
     description:
-      'Senior Full-Stack Developer, fully remote. TypeScript and distributed systems, from big data processing to web streaming - including ops.',
+      'Senior Full-Stack Developer, fully remote, on an AI football analytics platform. TypeScript and distributed systems, from big data processing to a live analysis workbench and web streaming - plus the platform underneath.',
     link: 'https://www.gamecode.ai/',
   },
   {
@@ -41,7 +41,8 @@ export const workLife: WorkLifeEntry[] = [
     logoWidth: 48,
     logoHeight: 48,
     logoClassName: 'max-w-12',
-    description: 'Senior Full-Stack Developer, full time.',
+    description:
+      'Senior Full-Stack Developer, full time, on a complete e-commerce system for building and running online shops.',
     link: 'https://www.branchbob.com/',
   },
   {
