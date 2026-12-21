@@ -31,7 +31,7 @@ export const workLife: WorkLifeEntry[] = [
     logoHeight: 95,
     logoClassName: 'max-w-37.5',
     description:
-      'Senior Full-Stack Developer, fully remote, on an AI football analytics platform. TypeScript and distributed systems, from big data processing to a live analysis workbench and web streaming - plus the platform underneath.',
+      'Senior Full-Stack Developer, fully remote, on an AI football analytics platform. TypeScript, distributed systems and Terraform, from big data processing to a live analysis workbench and web streaming - plus the platform underneath.',
     link: 'https://www.gamecode.ai/',
   },
   {
@@ -52,7 +52,7 @@ export const workLife: WorkLifeEntry[] = [
     logoWidth: 182,
     logoHeight: 40,
     description:
-      'Co-founded with Sabine and Alex. Performance marketing and lead generation at scale.',
+      'Co-founded with Sabine and Alex. Performance marketing and lead generation at scale. PHP, serverless and AWS.',
     link: 'https://web.archive.org/web/20231226135333/https://slidevision.io/',
   },
   {
@@ -62,7 +62,7 @@ export const workLife: WorkLifeEntry[] = [
     logoWidth: 150,
     logoHeight: 65,
     description:
-      'First developer of an online e-learning platform; planned, managed, and ran the technical stack. Ruby and Angular.',
+      'First developer of an online e-learning platform; planned, managed, and ran the technical stack. Ruby, Angular and Terraform.',
     link: 'https://elearnio.com/',
   },
   {
