@@ -4,7 +4,8 @@ type WorkLifeEntry = {
   logo: string
   logoWidth: number
   logoHeight: number
-  // Tailwind max-width override for logos that should render larger.
+  // Tailwind max-width override (default max-w-30); the img is w-auto, so
+  // logoWidth/logoHeight alone don't change the rendered size.
   logoClassName?: string
   description: string
   link?: string
@@ -36,8 +37,9 @@ export const workLife: WorkLifeEntry[] = [
     name: 'branchbob GmbH',
     period: '2023 - 2024',
     logo: '/images/companies/branchbob.png',
-    logoWidth: 24,
-    logoHeight: 24,
+    logoWidth: 48,
+    logoHeight: 48,
+    logoClassName: 'max-w-12',
     description: 'Senior Full-Stack Developer, full time.',
     link: 'https://www.branchbob.com/',
   },
