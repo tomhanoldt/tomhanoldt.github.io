@@ -20,7 +20,7 @@ export const workLife: WorkLifeEntry[] = [
     logoHeight: 95,
     logoClassName: 'max-w-37.5',
     description:
-      'Lead Architect of a cyber defense validation platform that safely emulates real-world attack chains.',
+      'Lead Architect of a cyber defense validation platform that safely emulates real-world attack chains. Strong focus on agentic coding - we build our own solutions and tools around it.',
     link: 'https://redmimicry.com/',
   },
   {
