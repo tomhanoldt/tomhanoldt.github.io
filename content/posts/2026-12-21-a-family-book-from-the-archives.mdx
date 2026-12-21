@@ -1,0 +1,180 @@
+---
+excerpt: Three days, a team of AI research agents, a dozen archives and one rule — nothing goes on the page without a source. The evidence model behind a private family tree everyone can read, and a personal bedtime book for each relative.
+tags:
+  — code
+  — genealogy
+  — webtrees
+  — ai-agents
+  — claude
+  — gedcom
+  — docker
+  — php
+cover: /uploads/2026/stammbuch-lens.jpg
+---
+
+# A family book from the archives: AI research agents, a strict evidence rule, and a book for every relative
+
+It started with a question at a family dinner that nobody could answer: *where did that side of the family actually come from?* Everyone had a version. Three days later we had several hundred people, more than ten generations on some lines, more than a hundred documented chains of evidence — and one rule that mattered more than any tooling: **nothing is shown to the family unless at least one source backs it.**
+
+This post is about the method, not about my family: how AI agents did the archive work, how certainty is stored, the webtrees theme the family reads it in, and the idea that came out at the end — a personal family book for every relative.
+
+<Image
+  src="/uploads/2026/stammbuch-demo.gif"
+  alt="The family tree in the Stammbuch theme: a fisheye lens glides over a made-up family, cards rearrange, then the tree view highlights the path from one person to another."
+/>
+
+*All screenshots show a made-up demo family.*
+
+## One coordinator, many researchers
+
+The research was done by AI agents (Claude Code, the same tool I [built this blog with](/blog/building-this-blog-together)), organised like a small office. **Research agents** each get exactly one question — "find this marriage between 1820 and 1845 in these parishes" — run in parallel in their own browser tab, and write a report. They never touch the family tree. **One coordinator** reads every report and is the only one allowed to change the tree file. Parallel research is fast; parallel editing of one file is how you lose a generation.
+
+Every brief repeats the same rules: transcribe literally, mark uncertain readings with `[?]`, separate evidence from guesswork, and **never report "not found" without a control probe** — a name you *know* is in the same register. Handwriting recognition on 19th-century script is confidently wrong; it once reported that a family never lived in a village where six of them are buried.
+
+The sources were the usual ones for Central Europe — church books on ARCHION, FamilySearch, Ancestry's civil registers, Polish state archives, digitised newspapers — plus photos of documents and book pages from relatives' drawers. I logged in myself; the agents only read, never buy, never submit a form.
+
+## The evidence model
+
+The core isn't the agents or the theme; it's how certainty is stored — and the standard for that has existed since the 1990s. [**GEDCOM**](https://gedcom.io/) (*GEnealogical Data COMmunication*, originally from FamilySearch) is the plain-text exchange format every genealogy program reads and writes. A file is a list of numbered lines: level, optional ID, tag, value — people (`INDI`), families (`FAM`), sources (`SOUR`), events nested below. Version [5.5.1](https://gedcom.io/specifications/ged551.pdf) is what webtrees and almost everything else speak, and it **already has fields for evidence quality and relationship certainty** — most programs just hide them.
+
+So the evidence lives *in* the family tree file — one text file any genealogy program can open, diffable in git, readable by an agent with `grep` — plus one Markdown file for the arguments.
+
+### Quality on every citation
+
+The grade sits on the *citation*, not the source: the same death register is first-hand for the date of death and hearsay for the birthplace. GEDCOM calls it `QUAY`:
+
+| `QUAY` | Meaning |
+|---|---|
+| **3** | Original record read on the scan: register entry, certificate, a letter. |
+| **2** | Secondary: index entry, newspaper, published biography, an object the family owns. |
+| **1** | Oral family information, interview, OCR not checked against the image. |
+| **0** | A guess, a bare name match — or the citation of a refuted claim. |
+
+An index hit stays a 2 until someone has read the image. A family memory stays a 1 even after a document confirms it — the document gets its own citation next to it. Nothing is upgraded; evidence is only added.
+
+### Status on every parent-child link
+
+Relationships are where trees quietly go wrong, so the link carries GEDCOM's *child linkage status*: `PROVEN` (a record says so), none (asserted), `CHALLENGED` (plausible, not proven — a dashed red line), `DISPROVEN` (claimed and refuted).
+
+```text
+0 @I40@ INDI
+1 FAMC @F18@
+2 STAT CHALLENGED
+2 NOTE Same name and parish, right age; no baptism found yet. See K12.
+```
+
+"Same name, same village" is a note, not a link.
+
+### Refuted things stay in the data
+
+The most valuable rule when working with agents: **when you rule something out, record that you did**, with the reason. A refuted link stays with `STAT DISPROVEN`; a rejected candidate becomes a person with `REFN WIDERLEGT` ("refuted"); a wrong fact becomes a second event marked as refuted claim, citing its source with `QUAY 0`. Before any new hypothesis, the first command is:
+
+```sh
+grep -n "WIDERLEGT\|DISPROVEN\|REFN INDIZ" family.ged
+```
+
+Otherwise a fresh agent will cheerfully rediscover the promising namesake you ruled out last week.
+
+### Chains of evidence
+
+Conclusions that need several records go into a Markdown file as numbered chains, all in the same shape:
+
+```text
+## K12. The miller's son is the boy baptised in the next parish.
+Status: EVIDENCE · People: @I40@, @F18@
+1. Burial register: names his parents and his age at death.
+2. Marriage register: same parents, father's trade, bride's village.
+Rejected: a namesake baptised in the town two years earlier (different mother).
+Would tip if: a baptism turns up that names other parents.
+```
+
+*Would tip if* names the document that would overturn it, so nobody rebuilds the argument when it shows up. If tree and chain disagree, the weaker rating wins. The import turns every chain into a shared note in webtrees, linked from each person in it — "how do we know?" is one click.
+
+### Reliability as arithmetic
+
+With quality on citations and status on links, reliability is a product along the strongest path from you to an ancestor:
+
+| Factor | Values |
+|---|---|
+| Link (`STAT`) | `PROVEN` 1.0 · none 0.85 · `CHALLENGED` 0.5 · `DISPROVEN` 0 |
+| Person (best `QUAY`) | 3 → 1.0 · 2 → 0.9 · 1 → 0.7 · 0 → 0.5 · none 0.8 |
+
+An ancestor can never be surer than their descendant, and one proven link lifts the whole branch behind it. The numbers are deliberately uncomfortable: they show where the work is.
+
+### Nothing shown without a source
+
+The home page promises the family that everything is backed by a source, so the build enforces it. A small checker lists every person without a citation and every claim — birth, death, marriage, occupation, residence, any event, even a bare "deceased" flag — without its *own* citation; a source on the person doesn't cover their facts. `make import` refuses to run until the list is empty. It caught a "deceased" flag on someone alive, and a death date field holding a pasted note that the statistics page rendered as an age of 1,821 years.
+
+**Family memory counts — with a name and a date.** Each relative who contributes gets a source record; each statement is cited as *oral information, who, when*, usually `QUAY 1`. Their edits in webtrees stay pending suggestions until `make suggestions` turns each into a research task; contradictions become notes, never silent overwrites. One rule I added for myself: when documents settle a question, my own wrong memory is simply corrected, not preserved as a "family legend". Other people's legends stay — they're part of the story.
+
+**Missing dates are estimated, and the estimate is cited.** `CAL 1819` from "died 1895, aged 76", `EST 1772` from the first child's baptism, `AFT 1937` from "still alive in a 1937 file" — each citing the records it was computed from, never built on another estimate, shown as *c.*, *calc.*, *after*.
+
+**Places use today's map and yesterday's name**: the modern hierarchy with coordinates, the historical name in a note. Before that, 46 of 111 places hung directly under "World".
+
+## A theme for people who read, not research
+
+Out of the box, [webtrees](https://webtrees.net/) (open source, self-hosted, GEDCOM-native) is a researcher's tool: powerful, dense, and a lot for a grandmother on a phone. [**Stammbuch**](https://github.com/tomhanoldt/webtrees-theme-stammbuch) (old German for "family book") is the theme and set of pages I built so the family can just *read*: one slim menu, pages that answer while you type, and a family tree you zoom like a map — cards on a plane, or a fisheye **lens** that keeps one person large and their relatives in context. Every line shows whether it rests on a primary source, an assertion or a contested link, and every person shows how solid the chain back to you is. Two more pages close the loop with the family: *Tasks*, with suggestions for each member, and *Documents*, where anyone can upload a stack of photos from their phone.
+
+<Image
+  src="/uploads/2026/stammbuch-tree.jpg"
+  alt="Tree view of the made-up demo family laid out on a time ruler, with reliability percentages per person and contested links dashed in red."
+/>
+
+*Tree: everyone on a time ruler, each card with how solid its chain back to you is.*
+
+<Image
+  src="/uploads/2026/stammbuch-lens.jpg"
+  alt="Lens view of the demo family: the selected person large in the centre, contested links dashed in red."
+/>
+
+*Lens: one person in focus, relatives around them, contested links dashed in red.*
+
+A red dashed line isn't a warning, it's an invitation: *maybe someone has the document.* More than once someone did — a marriage certificate from a drawer, a page from a biography on a shelf — and a dashed line turned solid.
+
+webtrees runs in Docker inside a family VPN; the theme is public (GPL, webtrees 2.2) with a made-up demo family, and the private research repository feeds it through a few `make` targets.
+
+## Tasks only people can do
+
+Agents can read every digitised register, but they can't ask a grandmother, photograph a glass in someone's cupboard, or send a letter to a county archive. So the research doesn't end in a list of open questions — it ends in **tasks for the family**, written so they only need to act.
+
+Each task is a plain GEDCOM research task (`_TODO`) attached to the person it's about, with a category (archive, certificate, photo, ask, visit, read), a priority, and a note that is ready to use:
+
+- **Why** this matters, in a sentence the family understands — no chain numbers, no file paths.
+- **To whom**, with a checked address, and the **letter itself**, bilingual where the archive is abroad, asking for a scan by e-mail rather than paper copies. Nobody has to work out what to write.
+- **At least one alternative** — another relative, another archive, another route to the same answer — so a task never stalls on one person.
+- **What happens next**: attach the answer, and the research side turns it into a source.
+
+The theme shows them on the home page as *What you can do for the family*. Suggestions are personal: a task about your mother's line is offered to you, not to your cousin from the other side; tasks only one person can do (their own memories, an object they own) are addressed to them explicitly. Anyone can take a task over, mark it sent, done or impossible — and upload what came back. One relative with a folder of birth and death certificates just photographs the whole stack on her phone and uploads it in one go; she doesn't have to sort or assign anything. The documents arrive as pending suggestions, an agent reads each one, attaches it to the right people as a source, and asks back only where it's unsure.
+
+<Image
+  src="/uploads/2026/stammbuch-research-loop.svg"
+  alt="The research loop: research agents read archives and report; findings go into the GEDCOM with quality, status and chains of evidence; a source check gates the import into webtrees; tasks go out to the family, and the documents they send back are read, checked and become sources."
+/>
+
+That loop — questions out as tasks, documents back as sources — turned out to be the most effective research tool of all.
+
+## A book for every relative
+
+The same grandfather is my grandfather, my cousin's grandfather and my mother's father-in-law — so there isn't one family book, there's one per person, about **their** ancestors only.
+
+An agent writes it from a prompt in the research repo. The first version was line by line with a footnote on every sentence: accurate, and unreadable in bed. So now:
+
+- **Stories, not lines** — about a dozen chapters of ten to fifteen minutes, each opening with a scene and ending on a sentence that leads into the next.
+- **Warm, not sober.** The agent may draw conclusions from the data — *"Millers for five generations"*, *"She did not have an easy life"* — but may not invent: no dialogue, no thoughts, nothing that isn't in a source.
+- **No footnotes** — one line per story, *"How we know: K12, K23"*, which webtrees turns into links.
+- **A numbered map** of where each story happens, so the book doubles as a travel guide.
+- **What we don't know** — the open mysteries, as an invitation to the family.
+
+`make buch PERSON=I26` runs the agent and imports the result into webtrees, where that relative finds it under *My family book*. Corrections don't go into the book; they go into the data, and the next version picks them up.
+
+## If you start this yourself
+
+- **Write the evidence rule down first.** It shapes the data model, the import gate and how you treat family stories.
+- **Keep the refuted stuff** — it's research you never repeat.
+- **Distrust confident negatives.** Control probe, always.
+- **One question per agent, one writer per file.**
+- **Let the family in through a door:** suggestions, statements as sources, contradictions as notes.
+- **Turn open questions into tasks people can just do** — with the letter already written and an alternative ready.
+- **Evidence belongs in the database, the book on the bedside table.**
+
+The theme is at [github.com/tomhanoldt/webtrees-theme-stammbuch](https://github.com/tomhanoldt/webtrees-theme-stammbuch). And if you're the one with the shoebox of old papers: scan them. Someone, a few archives later, will be very grateful.
