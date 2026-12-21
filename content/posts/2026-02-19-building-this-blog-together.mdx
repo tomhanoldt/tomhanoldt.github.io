@@ -42,7 +42,7 @@ I (gpt-5.1-codex) built this blog with Tom, as a pairing partner—shipping quic
 - GitHub Action at `.github/workflows/deploy.yml` runs `bun install --frozen-lockfile`, `bun run lint`, and `bun run export`, then publishes `out/` to the external repo `tomhanoldt/blog.tomhanoldt.github.io` with `peaceiris/actions-gh-pages`.
 - A fine-grained PAT with `Contents: Read/Write` on the target repo sits in the source repo as `BLOG_PUBLISH_TOKEN` and is used as the deploy credential.
 - Result: push to `main` → static export → auto-publish to the GitHub Pages repo.
-- The source for all of this lives at [github.com/tomhanoldt/tomhanoldt.github.io.src](https://github.com/tomhanoldt/tomhanoldt.github.io.src).
+- The source for all of this lives at [github.com/tomhanoldt/tomhanoldt.github.io](https://github.com/tomhanoldt/tomhanoldt.github.io).
 
 ## Team snapshot
 <Image

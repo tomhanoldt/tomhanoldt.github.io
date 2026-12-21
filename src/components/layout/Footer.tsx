@@ -14,7 +14,7 @@ export const Footer: FC<FooterProps> = () => {
           height={18}
         />
         <a
-          href='https://github.com/tomhanoldt/tomhanoldt.github.io.src'
+          href='https://github.com/tomhanoldt/tomhanoldt.github.io'
           className='hover:underline'
           target='_blank'
           rel='noreferrer'
