@@ -1,5 +1,5 @@
 ---
-excerpt: Three days, a team of AI research agents, a dozen archives and one rule — nothing goes on the page without a source. The evidence model behind a private family tree everyone can read, and a personal bedtime book for each relative.
+excerpt: Three days, a team of AI research agents, a dozen archives and one rule — nothing goes on the page without a source. The evidence model behind a private family tree everyone can read, the stories written from it, and the research framework behind it all, now open source.
 tags:
   — code
   — genealogy
@@ -12,11 +12,13 @@ tags:
 cover: /uploads/2026/stammbuch-lens.jpg
 ---
 
-# A family book from the archives: AI research agents, a strict evidence rule, and a book for every relative
+# A family book from the archives: AI research agents, a strict evidence rule, and stories for every relative
 
 It started with a question at a family dinner that nobody could answer: *where did that side of the family actually come from?* Everyone had a version. Three days later we had several hundred people, more than ten generations on some lines, more than a hundred documented chains of evidence — and one rule that mattered more than any tooling: **nothing is shown to the family unless at least one source backs it.**
 
-This post is about the method, not about my family: how AI agents did the archive work, how certainty is stored, the webtrees theme the family reads it in, and the idea that came out at the end — a personal family book for every relative.
+This post is about the method, not about my family: how AI agents did the archive work, how certainty is stored, the webtrees theme the family reads it in, the stories written from the evidence — and the framework that came out of it, which is open source now, so anyone can research their own family this way.
+
+*Updated 23 December 2026: the book per relative became stories, and the method is a public framework. Those two sections are new.*
 
 <Image
   src="/uploads/2026/stammbuch-demo.gif"
@@ -131,7 +133,7 @@ Out of the box, [webtrees](https://webtrees.net/) (open source, self-hosted, GED
 
 A red dashed line isn't a warning, it's an invitation: *maybe someone has the document.* More than once someone did — a marriage certificate from a drawer, a page from a biography on a shelf — and a dashed line turned solid.
 
-webtrees runs in Docker inside a family VPN; the theme is public (GPL, webtrees 2.2) with a made-up demo family, and the private research repository feeds it through a few `make` targets.
+webtrees runs in Docker inside a family VPN; the theme is public (GPL, webtrees 2.2) with a made-up demo family, and a private research folder feeds it through a few `make` targets. The tools behind those targets are public now too — more on that below.
 
 ## Tasks only people can do
 
@@ -153,28 +155,62 @@ The theme shows them on the home page as *What you can do for the family*. Sugge
 
 That loop — questions out as tasks, documents back as sources — turned out to be the most effective research tool of all.
 
-## A book for every relative
+## Stories, not a book
 
-The same grandfather is my grandfather, my cousin's grandfather and my mother's father-in-law — so there isn't one family book, there's one per person, about **their** ancestors only.
+The first idea was a book per relative: the same grandfather is my grandfather, my cousin's grandfather and my mother's father-in-law, so everyone would get a book about **their** ancestors. We built it, and it didn't hold up. The books read like reports, they were personal only in how they addressed the reader, they grew long because a model mistakes length for diligence, and every correction in the data meant writing a whole book again.
 
-An agent writes it from a prompt in the research repo. The first version was line by line with a footnote on every sentence: accurate, and unreadable in bed. So now:
+So the unit became the **story**: one thing you would tell at the kitchen table. A day, a document, a person at a turning point, a pattern across three generations. It stands on its own, and 300 words are a good story.
 
-- **Stories, not lines** — about a dozen chapters of ten to fifteen minutes, each opening with a scene and ending on a sentence that leads into the next.
-- **Warm, not sober.** The agent may draw conclusions from the data — *"Millers for five generations"*, *"She did not have an easy life"* — but may not invent: no dialogue, no thoughts, nothing that isn't in a source.
-- **No footnotes** — one line per story, *"How we know: K12, K23"*, which webtrees turns into links.
-- **A numbered map** of where each story happens, so the book doubles as a travel guide.
-- **What we don't know** — the open mysteries, as an invitation to the family.
+- **Anchored, then checked.** Each story is a Markdown file whose head names its anchors in the tree: the people it is about, the links it rests on, places with a year, the chains of evidence. One agent run writes exactly one story from a material package that a program cuts out of the tree. Then a program checks it: every year in the text must be a date on an anchored person or place, every surname from the tree must belong to an anchored person, and research vocabulary — *index*, *scan*, *not found yet* — is refused. The check replaces what no human does reliably: comparing every number against the data.
+- **Warm, not sober.** The narrator may interpret — *"This is how a father gets to know his child: in centimetres and kilos"* — but may not invent: no dialogue, no weather, no thoughts that aren't in a source.
+- **Memory is a source, not a risk.** What the family tells becomes a story too. It carries no warning, it carries its origin: *"her daughters tell"*, *"in the family it is said"*. The check asks for such a phrase in every paragraph that has no documented year.
+- **I read every story before the family sees it** — for tone and for invention, not for dates. Only then it is released.
+- **When the data changes, the check says which stories are stale**, because each one names the state of the tree it was checked against.
 
-`make buch PERSON=I26` runs the agent and imports the result into webtrees, where that relative finds it under *My family book*. Corrections don't go into the book; they go into the data, and the next version picks them up.
+In the theme, *My stories* shows those about your own people, and a reading mode leads through them in order of time. In between, **pictures of a time** explain the big history to younger readers — what a master miller needed, why a village lies where it lies — from general sources only, with one sentence saying whom of the family it concerned. A small **lexicon** explains old words right where they appear. And every story shows up where it belongs: on the tree, on the person, on the place.
+
+Relatives who won't use the app get paper: a booklet of their own ancestors with their stories, and a poster with every known generation on one very large page — both PDFs, both from the same data.
+
+## The method, open source
+
+Most of what made this work isn't code. It's what we learnt the hard way: which source answers which question, where an index lies, how a portal throttles you, what a negative finding is worth, how sources contradict each other and why. That knowledge sat in one private repository, tangled up with my family. So we pulled it apart, and the general half is public now: [**stammbuch-research-framework**](https://github.com/tomhanoldt/stammbuch-research-framework) (MIT).
+
+What is in it:
+
+- **Knowledge**: the method and its rules, each with the mistake that caused it; the evidence model from this post; how to build a chain of evidence and a catalogue of the ways sources disagree; sources by question, with the experience per portal and archive — limits, traps, the control probe that tells a real "nothing" from a broken search; offices, closure periods and letter templates; which accounts are worth paying for, and when; a questionnaire a new project starts with.
+- **Tools**: the checks from above (nothing without a source, every story against the tree) and the import into the theme.
+- **An empty research folder** with the instructions an agent starts from, and an invented family that runs through every check.
+- **Language packs** for German, English and Spanish: everything that depends on the language of the stories, from forbidden research words to kinship terms, is one file per language.
+
+What is *not* in it is my family. Agents extracted the general lessons, a separate agent then read the result against the private repository looking for anything that still pointed at a real person, and scripts compare every file with the names and places in my tree. Examples are about the Musters of Lindenau, who never existed.
+
+Starting a family is a handful of commands:
+
+```sh
+make example                                          # an invented family through every check
+make new DEST=$HOME/families/<name>/research          # the research folder of one family
+make app DEST=$HOME/families/<name>/research PORT=8090  # its own instance of the theme beside it
+# you set the administrator's password yourself — no agent ever does
+make up && make configure                             # in the app's folder: tree and settings
+```
+
+Then you open the research folder with an agent, and it begins with the questionnaire: who researches and for whom, what is known, what lies in whose drawer, what is told in the family, what the family decides about living people and hard subjects.
+
+Two things I'd pass on about publishing a method like this. First, **have a fresh agent play the newcomer**: one that sees only the repository and is told "get me started". Ours found 36 things, among them a `~` that the shell did not expand, which would have put a family's folder inside the public repository. Second, **make the dangerous step impossible by default**: a research folder has to name its own app instance before it can import, because an import replaces the tree — and a new folder next to my own server would otherwise have written into my family.
+
+The real test came the same afternoon: a second, unrelated family, started from the framework — folder, own instance, configured, first import through — without touching the first.
+
+It is honest about its edges. The knowledge about sources covers the regions we worked in — central Germany, Berlin, the former Prussian eastern provinces, Slovakia and Hungary, the Soviet Union, the GDR. The method holds elsewhere; the sources have to be opened up anew, and there is a place in every research folder where such lessons collect so they can flow back.
 
 ## If you start this yourself
 
+- **Start from the framework** if you like — the rules, the checks and an empty research folder are there. Replace what doesn't fit your sources.
 - **Write the evidence rule down first.** It shapes the data model, the import gate and how you treat family stories.
 - **Keep the refuted stuff** — it's research you never repeat.
 - **Distrust confident negatives.** Control probe, always.
 - **One question per agent, one writer per file.**
 - **Let the family in through a door:** suggestions, statements as sources, contradictions as notes.
 - **Turn open questions into tasks people can just do** — with the letter already written and an alternative ready.
-- **Evidence belongs in the database, the book on the bedside table.**
+- **Evidence belongs in the database, the story on the bedside table.**
 
-The theme is at [github.com/tomhanoldt/webtrees-theme-stammbuch](https://github.com/tomhanoldt/webtrees-theme-stammbuch). And if you're the one with the shoebox of old papers: scan them. Someone, a few archives later, will be very grateful.
+The theme is at [github.com/tomhanoldt/webtrees-theme-stammbuch](https://github.com/tomhanoldt/webtrees-theme-stammbuch), the research framework at [github.com/tomhanoldt/stammbuch-research-framework](https://github.com/tomhanoldt/stammbuch-research-framework). And if you're the one with the shoebox of old papers: scan them. Someone, a few archives later, will be very grateful.
